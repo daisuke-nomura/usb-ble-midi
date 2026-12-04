@@ -44,8 +44,8 @@ Grove 端子から自作ケーブル等で給電する場合の配線（[AtomS3-
 ## 3. ファームウェア設計と既知の技術的リスク
 
 ### 3.1 使用ライブラリと実装内容
-- ライブラリ: **[ESP32_Host_MIDI](https://github.com/sauloverissimo/ESP32_Host_MIDI)**（v7.2.0 以降推奨。`arduino-esp32` 3.3.11 の USB 列挙バグ修正済み、[CHANGELOG](https://github.com/sauloverissimo/ESP32_Host_MIDI/blob/main/CHANGELOG.md)）
-- ビルド基盤: `arduino-esp32 >= 3.0.0` 必須（PlatformIO では [pioarduino](https://zenn.dev/minenote/articles/3156c3406b04ac) を使用）
+- ライブラリ: **[ESP32_Host_MIDI](https://github.com/sauloverissimo/ESP32_Host_MIDI) 7.3.1**（v7.2.0 以降で `arduino-esp32` 3.3.11 の USB 列挙バグ修正済み、[CHANGELOG](https://github.com/sauloverissimo/ESP32_Host_MIDI/blob/main/CHANGELOG.md)）
+- ビルド基盤: `arduino-esp32 >= 3.0.0` 必須。PlatformIO では [pioarduino](https://zenn.dev/minenote/articles/3156c3406b04ac) **55.03.311**（`arduino-esp32` **3.3.11**）に固定。`pio` は **Python 3.10–3.14** が必要（3.15 は不可）。
 - 実装機能（`src/main.cpp`）:
   - **BLE-first 遅延起動**: 起動直後は BLE-MIDI のみ開始し、BLE クライアント接続（＋500ms の GATT 初期化猶予）または 15 秒タイムアウト／前面ボタン（`GPIO41`）押下後に USB Host を起動。
   - **双方向ブリッジ**: `ev.source` 判定でエコーループを防ぎつつ、`USB ⇄ BLE` 双方向で 2 バイト／3 バイト MIDI メッセージを転送。

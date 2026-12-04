@@ -4,7 +4,7 @@
 
 ## 同梱ファイル
 
-- `platformio.ini` — PlatformIO（pioarduino / `arduino-esp32` 3.x）用ビルド設定
+- `platformio.ini` — PlatformIO（pioarduino 55.03.311 / `arduino-esp32` 3.3.11、ESP32_Host_MIDI 7.3.1）用ビルド設定
 - `src/main.cpp` — PlatformIO 用ファームウェアソースコード
 - `arduino/yamaha_p225_ble_midi/yamaha_p225_ble_midi.ino` — Arduino IDE 用スケッチ（`src/main.cpp` と同一内容）
 - `HANDOFF.md` — 技術調査結果・電源配線・注意点・今後の検証項目をまとめた引き継ぎ資料
@@ -13,14 +13,16 @@
 
 ### PlatformIO を使う場合
 
-1. このフォルダを VS Code（PlatformIO / [pioarduino](https://zenn.dev/minenote/articles/3156c3406b04ac)）で開きます。
+`platformio.ini` は [pioarduino](https://zenn.dev/minenote/articles/3156c3406b04ac) **55.03.311**（`arduino-esp32` **3.3.11**）と **ESP32_Host_MIDI 7.3.1** に固定しています。`pio` は **Python 3.10–3.14** が必要です（3.15 ではビルドできません）。
+
+1. このフォルダを VS Code（PlatformIO / pioarduino）で開くか、`pio run` でビルドします。
 2. 外部5V電源を必ず外した状態で、AtomS3 Lite を PC に USB-C 接続します。
 3. ビルド＆アップロードを実行します。
 
 ### Arduino IDE を使う場合
 
-1. ボードマネージャで `esp32` by Espressif Systems **3.0.0以上** をインストールします。
-2. ライブラリマネージャで **[ESP32_Host_MIDI](https://github.com/sauloverissimo/ESP32_Host_MIDI)**（v7.2.0 以降推奨）をインストールします。
+1. ボードマネージャで `esp32` by Espressif Systems **3.3.11**（3.0.0以上必須）をインストールします。
+2. ライブラリマネージャで **[ESP32_Host_MIDI](https://github.com/sauloverissimo/ESP32_Host_MIDI)** **7.3.1** をインストールします。
 3. `arduino/yamaha_p225_ble_midi/yamaha_p225_ble_midi.ino` を開き、以下のボード設定で書き込みます。
    - **Board**: `M5AtomS3`（または `ESP32S3 Dev Module`、Flash 8MB、PSRAM Disabled）
    - **USB Mode**: `USB-OTG (TinyUSB)`
