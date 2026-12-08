@@ -16,6 +16,7 @@ BLEConnection ble;
 
 static int64_t  lastEventIndex = 0;
 static bool     usbStarted     = false;
+static bool     usbBeginOk     = false;
 static uint32_t bleConnectedMs = 0;
 static uint32_t lastMidiMs     = 0;
 
@@ -31,7 +32,7 @@ static void setLed(uint8_t r, uint8_t g, uint8_t b) {
 
 static void startUsbHost() {
   if (usbStarted) return;
-  usb.begin();
+  usbBeginOk = usb.begin();
   midiHandler.addTransport(&usb);
   usbStarted = true;
 }
@@ -40,9 +41,19 @@ static void forwardEvent(const MIDIEventData& ev, MIDITransport& target) {
   uint8_t status = static_cast<uint8_t>(ev.statusCode | ev.channel0);
 
   // Program Change (0xC0) / Channel Pressure (0xD0) は2バイト、それ以外は3バイト
-  if (ev.statusCode == 0xC0 || ev.statusCode == 0xD0) {
+  if (ev.statusCode == 0xC0) {
     uint8_t msg[2] = { status, ev.noteNumber };
     target.sendMidiMessage(msg, 2);
+  } else if (ev.statusCode == 0xD0) {
+    // Channel Pressure の値はライブラリ上 velocity7 に入る
+    uint8_t msg[2] = { status, ev.velocity7 };
+    target.sendMidiMessage(msg, 2);
+  } else if (ev.statusCode == 0xE0) {
+    // Pitch Bend は14ビット値を LSB / MSB に分けて送る
+    uint8_t msg[3] = { status,
+                       static_cast<uint8_t>(ev.pitchBend14 & 0x7F),
+                       static_cast<uint8_t>((ev.pitchBend14 >> 7) & 0x7F) };
+    target.sendMidiMessage(msg, 3);
   } else {
     uint8_t msg[3] = { status, ev.noteNumber, ev.velocity7 };
     target.sendMidiMessage(msg, 3);
@@ -63,6 +74,12 @@ static void updateLed(uint32_t now) {
     // BLE待機中：青点滅（500ms周期）
     bool on = ((now / 500) % 2) == 0;
     setLed(0, 0, on ? 30 : 0);
+  } else if (!usbBeginOk) {
+    // USB Hostの起動に失敗：赤点灯
+    setLed(28, 0, 0);
+  } else if (!usbOk && usb.getLastError().length() > 0) {
+    // USB機器は検出したが開けなかった（ディスクリプタ取得失敗など）：紫点灯
+    setLed(28, 0, 28);
   } else if (usbOk && bleOk) {
     // 両方接続完了：緑点灯
     setLed(0, 28, 0);
