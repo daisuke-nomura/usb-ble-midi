@@ -4,9 +4,7 @@
 
 ファームウェアは特定の機種に依存しておらず、**クラスコンプライアント（ドライバ不要）の USB-MIDI 機器** であれば接続できる想定です。動作確認は [ヤマハ P-225](https://jp.yamaha.com/musical-instruments/pianos/products/p-series/p-225/) の `USB TO HOST` 端子で行っています（P-225 は内蔵 Bluetooth がオーディオ専用で、Bluetooth MIDI に対応していません）。
 
-```
-USB-MIDI 機器 ⇄ USB ケーブル ⇄ AtomS3 Lite（USB Host ⇄ BLE-MIDI） ⇄ Mac / iPhone / iPad / Android など
-```
+![接続図: USB-MIDI 機器（P-225）と AtomS3 Lite を USB ケーブルでつなぎ、AtomS3 Lite から Mac / iPhone へ BLE-MIDI で無線接続する。電源は AtomS3 Lite の下に重ねた ATOMIC バッテリーベースから供給する](docs/images/connection.svg)
 
 ## 対応機器と制限事項
 
@@ -57,6 +55,8 @@ AtomS3 Lite の 5V ラインは USB-C（VBUS）・Grove・背面 5V ピンで共
 
 ### 接続手順
 
+![起動と接続の順番: 1. USB-MIDI 機器の電源を入れる、2. USB ケーブルで AtomS3 Lite とつなぐ、3. バッテリーベースの電源を入れる（青点滅）、4. Mac / スマホから BLE で接続する、5. 緑点灯でブリッジ動作中](docs/images/startup.svg)
+
 1. USB-MIDI 機器（P-225 など）の電源を入れます。
 2. USB ケーブルで USB-MIDI 機器と AtomS3 Lite をつなぎます。
 3. AtomS3 Lite の電源（バッテリー）を入れます。LED が **青点滅** になり、BLE 接続待ちの状態になります。
@@ -91,6 +91,8 @@ BLE で同時に接続できるのは 1 台だけです。別の端末から使�
 
 ## 内蔵 RGB LED（GPIO35）のステータス表示
 
+![LED の色と状態の一覧](docs/images/led-states.svg)
+
 | LED の色・点滅 | 状態 |
 | :--- | :--- |
 | **青点滅** | BLE 接続待ち（USB Host 起動前。接続するまで無期限に待機） |
@@ -109,11 +111,14 @@ BLE で同時に接続できるのは 1 台だけです。別の端末から使�
 - `boards/atoms3-otg.json` — pioarduino の `m5stack-atoms3` ボード定義のコピー。`-DARDUINO_USB_MODE=1` を `0`（OTG）に変えたもの
 - `src/main.cpp` — PlatformIO 用ファームウェアソースコード
 - `arduino/yamaha_p225_ble_midi/yamaha_p225_ble_midi.ino` — Arduino IDE 用スケッチ（`src/main.cpp` と同一内容）
+- `docs/images/` — README で使っている図（SVG）
 
 ## ビルド・書き込み手順
 
 > [!IMPORTANT]
 > 書き込みの前に、バッテリーベースのスイッチを OFF にするか外部 5V 電源を外し、USB-MIDI 機器も外してください（上記の警告を参照）。
+
+![書き込みのときの接続: Mac と AtomS3 Lite を USB-C でつなぎ、バッテリーは OFF、USB-MIDI 機器は外しておく](docs/images/flashing.svg)
 
 ### PlatformIO を使う場合
 

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" width="1000" height="340" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+<rect width="1000" height="340" rx="16" fill="#ffffff"/>
+<text x="500" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">書き込み（ファームウェア更新）のとき</text>
+<g transform="translate(40,70)"><rect width="200" height="150" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<rect x="50" y="24" width="100" height="62" rx="4" fill="#fff" stroke="#334155" stroke-width="2"/><path d="M38,90 h124 l-8,9 h-108 z" fill="#334155"/>
+<text x="100" y="128" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Mac（PlatformIO）</text></g>
+<line x1="245" y1="145" x2="395" y2="145" stroke="#475569" stroke-width="4" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="320" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">USB-C</text>
+<g transform="translate(400,60)"><rect width="200" height="200" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<rect x="50" y="20" width="100" height="90" rx="12" fill="#1f2937"/><circle cx="100" cy="58" r="11" fill="#334155"/>
+<rect x="150" y="45" width="8" height="26" rx="2" fill="#f97316"/><text x="164" y="40" font-size="11" fill="#c2410c">側面ボタン</text>
+<rect x="50" y="118" width="100" height="32" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><text x="100" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">バッテリー OFF</text>
+
+<text x="100" y="180" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">AtomS3 Lite</text></g>
+<g transform="translate(700,85)"><rect width="200" height="110" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="100" y="48" text-anchor="middle" font-size="15" font-weight="700" fill="#94a3b8">USB-MIDI 機器</text><text x="100" y="74" text-anchor="middle" font-size="13" fill="#94a3b8">外しておく</text></g>
+<line x1="610" y1="140" x2="690" y2="140" stroke="#cbd5e1" stroke-width="4" stroke-dasharray="6 6"/>
+<path d="M640,128 l20,24 M660,128 l-20,24" stroke="#dc2626" stroke-width="4"/>
+<rect x="40" y="276" width="920" height="48" rx="8" fill="#fee2e2"/>
+<text x="500" y="296" text-anchor="middle" font-size="13" fill="#7f1d1d">PC とバッテリーを同時につなぐと、逆流防止ダイオードがないため PC の USB ポートへ電流が逆流する恐れがあります</text>
+<text x="500" y="315" text-anchor="middle" font-size="13" fill="#7f1d1d">2 回目以降は側面ボタンを約 2 秒長押しして、ダウンロードモードに入ってから書き込みます</text>
+</svg>
