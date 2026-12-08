@@ -1,12 +1,14 @@
 # 引き継ぎ資料：Yamaha P-225 × M5Stack AtomS3 Lite BLE-MIDI 変換プロジェクト
 
-作成日: 2026-12-04
+作成日: 2026-12-04（2026-12-08 更新）
 
 ## 1. プロジェクトの目的と全体構成
 
 [ヤマハ P-225](https://jp.yamaha.com/musical-instruments/pianos/products/p-series/p-225/) は内蔵 Bluetooth がオーディオ受信専用で **Bluetooth MIDI 非対応** ですが、背面の `USB TO HOST`（Type-B）端子は **クラスコンプライアント**（ドライバ不要の標準 USB Audio + USB MIDI）で動作します（[Yamaha P-225 Buying Guide](https://www.alexanderpeppe.com/digital-pianos/yamaha-p-225/)）。
 
 手持ちの **[M5Stack AtomS3 Lite](https://docs.m5stack.com/ja/core/AtomS3-Lite)**（ESP32-S3FN8 搭載・ネイティブ USB OTG / BLE 5.0 対応）を USB ホストとして P-225 に直結し、スマホ・タブレット・PC から BLE-MIDI キーボード（`Yamaha P-225 BLE`）として使えるようにする自作プロジェクトです。
+
+ファームウェア自体は P-225 専用ではなく、クラスコンプライアントな USB-MIDI 機器であれば接続できる汎用のブリッジです（中継はチャンネルメッセージのみ、SysEx・クロックは非対応、USB 機器 1 台・ハブ非対応、BLE 同時接続 1 台）。詳しくは [README.md](README.md) の「対応機器と制限事項」を参照してください。
 
 - **データ経路**: `Yamaha P-225 (USB TO HOST)` ⇄ `USB-B to USB-C ケーブル` ⇄ `AtomS3 Lite (USB Host ⇄ BLE-MIDI)` ⇄ `スマホ / タブレット / PC`
 - **電源経路**: P-225 側からは USB 給電されないため（Type-B デバイス端子の仕様、かつ P-225 に Type-A 端子なし）、AtomS3 Lite 側へ外部 5V 給電またはバッテリーベース装着が必要。
@@ -38,8 +40,9 @@ Grove 端子から自作ケーブル等で給電する場合の配線（[AtomS3-
 **安全上の必須ルール**:
 1. **PC 再接続時は必ず外部 5V 電源を外す**（ATOMIC バッテリーベース使用時はスライドスイッチを OFF にする）。5V ラインに逆流防止ダイオードがないため、同時接続すると PC の USB ポートへ逆流する恐れがあります。
 2. 背面ヘッダを使う場合、**`3V3` ピンには絶対に 5V を入力しない**こと。
-3. 外部 5V 充電器は USB PD ではなく **5V 固定出力の USB-A 充電器**（500mA〜1A 以上）を使うこと。
-4. ピアノ接続用の USB-C ケーブルは、Grove プラグと並んだ際に干渉しないよう **モールド部がスリムなもの** を推奨。
+3. 外部 5V 充電器・モバイルバッテリーは USB PD ではなく **5V 固定出力** のもの（500mA〜1A 以上）を使うこと。モバイルバッテリーは消費電流が小さいと自動オフすることがあるため、低電流モードの有無も確認すること。
+4. ATOMIC バッテリーベースは **200mAh・5V/300mA 出力** のため、長時間の使用や USB バスパワー機器への給電には余裕がないことに注意。
+5. ピアノ接続用の USB-C ケーブルは、Grove プラグと並んだ際に干渉しないよう **モールド部がスリムなもの** を推奨。
 
 ## 3. ファームウェア設計と既知の技術的リスク
 
@@ -47,8 +50,8 @@ Grove 端子から自作ケーブル等で給電する場合の配線（[AtomS3-
 - ライブラリ: **[ESP32_Host_MIDI](https://github.com/sauloverissimo/ESP32_Host_MIDI) 7.3.1**（v7.2.0 以降で `arduino-esp32` 3.3.11 の USB 列挙バグ修正済み、[CHANGELOG](https://github.com/sauloverissimo/ESP32_Host_MIDI/blob/main/CHANGELOG.md)）
 - ビルド基盤: `arduino-esp32 >= 3.0.0` 必須。PlatformIO では [pioarduino](https://zenn.dev/minenote/articles/3156c3406b04ac) **55.03.311**（`arduino-esp32` **3.3.11**）に固定。`pio` は **Python 3.10–3.14** が必要（3.15 は不可）。
 - 実装機能（`src/main.cpp`）:
-  - **BLE-first 遅延起動**: 起動直後は BLE-MIDI のみ開始し、BLE クライアント接続（＋500ms の GATT 初期化猶予）または 15 秒タイムアウト／前面ボタン（`GPIO41`）押下後に USB Host を起動。
-  - **双方向ブリッジ**: `ev.source` 判定でエコーループを防ぎつつ、`USB ⇄ BLE` 双方向で 2 バイト／3 バイト MIDI メッセージを転送。
+  - **BLE-first 遅延起動**: 起動直後は BLE-MIDI のみ開始し、BLE クライアント接続（＋500ms の GATT 初期化猶予）または BLE 待機タイムアウト（現行 15 秒、`USB_HOST_DEFER_MS`）／前面ボタン（`GPIO41`）押下後に USB Host を起動。
+  - **双方向ブリッジ**: `ev.source` 判定でエコーループを防ぎつつ、`USB ⇄ BLE` 双方向で 2 バイト／3 バイトのチャンネルメッセージを転送（SysEx・システムリアルタイムメッセージは転送しない）。
   - **内蔵 RGB LED（`GPIO35`）表示**: `rgbLedWrite()` を使用し、色変化時のみ更新して MIDI 遅延を防止。
 
 ### 3.2 実機検証で注意すべき 2 つのリスクと対策
@@ -68,6 +71,6 @@ Grove 端子から自作ケーブル等で給電する場合の配線（[AtomS3-
 - [ ] USB-B（オス）⇄ USB-C（オス）データケーブル（または USB-B ケーブル＋USB-C OTG 変換）を用意する
 - [ ] `src/main.cpp` を AtomS3 Lite へビルド＆書き込みする
 - [ ] 外部 5V 給電で起動し、LED が **青点滅** になることを確認する
-- [ ] スマホ / PC の MIDI アプリから `Yamaha P-225 BLE` へ接続し、LED が **黄点灯 →（P-225 接続で）緑点灯** になることを確認する
+- [ ] スマホ / PC の MIDI アプリ（Mac は「Audio MIDI 設定」>「ウインドウ」>「MIDI スタジオを表示」> Bluetooth アイコン）から `Yamaha P-225 BLE` へ接続し、LED が **黄点灯 →（P-225 接続で）緑点灯** になることを確認する
 - [ ] 鍵盤の Note On/Off・ベロシティ・サステインペダル（CC64）操作時に **白フラッシュ** して端末側で発音・記録されることを確認する
 - [ ] 長時間演奏時の切断・遅延・音切れがないか確認する
