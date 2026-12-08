@@ -8,7 +8,6 @@ constexpr uint8_t RGB_LED_PIN = 35;  // 内蔵RGB LED (WS2812B-2020)
 constexpr uint8_t BTN_PIN     = 41;  // 前面ボタン (押下時 LOW)
 
 // タイミング設定
-constexpr uint32_t USB_HOST_DEFER_MS   = 15000; // BLE未接続時のUSB Host起動待ち上限 (15秒)
 constexpr uint32_t BLE_SETTLE_DELAY_MS = 500;   // BLE接続後、GATT購読完了を待つ猶予 (0.5秒)
 constexpr uint32_t MIDI_FLASH_MS       = 40;    // MIDI送受信時の白フラッシュ時間 (40ms)
 
@@ -17,7 +16,6 @@ BLEConnection ble;
 
 static int64_t  lastEventIndex = 0;
 static bool     usbStarted     = false;
-static uint32_t bootMs         = 0;
 static uint32_t bleConnectedMs = 0;
 static uint32_t lastMidiMs     = 0;
 
@@ -79,7 +77,6 @@ static void updateLed(uint32_t now) {
 
 void setup() {
   pinMode(BTN_PIN, INPUT_PULLUP);
-  bootMs = millis();
 
   // 1. まずBLE-MIDIのみ起動してアドバタイズ開始
   ble.begin("Yamaha P-225 BLE");
@@ -103,8 +100,8 @@ void loop() {
       }
     } else {
       bleConnectedMs = 0;
-      // タイムアウト経過、または前面ボタン押下で即起動
-      if ((now - bootMs >= USB_HOST_DEFER_MS) || (digitalRead(BTN_PIN) == LOW)) {
+      // 前面ボタン押下で即起動 (BLE接続まで無期限に待機)
+      if (digitalRead(BTN_PIN) == LOW) {
         startUsbHost();
       }
     }
