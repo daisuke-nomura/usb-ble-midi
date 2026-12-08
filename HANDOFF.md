@@ -61,9 +61,18 @@ Grove 端子から自作ケーブル等で給電する場合の配線（[AtomS3-
    - また [esp32-midi-bridge のビルドドキュメント](https://github.com/guitarbeat/esp32-midi-bridge/blob/main/docs/build.md) でも、USB Host 先行起動時に macOS 等の BLE 接続が完了しない事象が報告されており、今回のコードではその回避策（BLE-first 起動）を組み込んでいます。
    - **フォールバック案**: 実機で `ESP32_Host_MIDI` の USB + BLE 同時動作がどうしても安定しない場合は、ESP32-S3 での同時動作実績がある **[esp32-midi-bridge](https://github.com/guitarbeat/esp32-midi-bridge)** を AtomS3 Lite（LCD なし・外部 VBUS 制御ピンなし）向けに移植するルートへ切り替えてください。
 
-2. **Yamaha 複合デバイス（Audio + MIDI）の USB ディスクリプタ長**
+2. **Yamaha 複合デバイス（Audio + MIDI）の USB ディスクリプタ長**（**2026-12-08 に実機で発生・解決済み**）
    - ヤマハ製電子ピアノは USB Audio と USB MIDI のマルチインターフェース構成のため、ディスクリプタサイズ不足（`USB_HOST_CTRL_TRANSFER_MAX_SIZE`）で列挙に失敗する事例があります（[ESP32-S3 USB Host 検証スレッド](https://www.reddit.com/r/esp32/comments/1ffgkkl/esp32s3_usb_host_some_devices_not/?tl=ja)）。
+   - **結果**: 既定の `CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE=256` では P-225 のコンフィグレーション記述子（USB Audio + MIDI 複合）が収まらず、`NEW_DEV` の前に列挙が失敗して一度も検出されなかった（LED 黄点灯のまま）。`platformio.ini` の `custom_sdkconfig = CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE=1024` で検出され（水色点灯、鍵盤で白フラッシュ）、解決した。
+   - **Arduino IDE では直せない**: ESP-IDF がビルド済みライブラリのため設定を変更できない（esp32 3.3.11 では 256。新しいボードパッケージでは値が変わっている可能性あり）。Arduino IDE 版はビルドできても P-225（および同様の複合デバイス）を認識しない。小さな MIDI 専用機器なら動く可能性がある。
    - 認識しない場合は、`ESP32_Host_MIDI` のバージョン更新確認および、USB-C 端子が塞がった状態でのデバッグ手段（Wi-Fi UDP ログや Grove の `G1`/`G2` を使った外部 USB-UART シリアル出力）で列挙ログを確認してください。
+
+### 3.3 ビルド・書き込みの落とし穴（2026-12-08 実機で確認）
+
+- **初回ビルドが長い**: `custom_sdkconfig` により pioarduino が ESP-IDF のライブラリを作り直す。初回は約 5 分で、ESP-IDF 5.5.5 をダウンロードする。
+- **`-DARDUINO_USB_MODE=0` を `build_flags` に書けない**: フレームワーク再ビルドで `"ARDUINO_USB_MODE" redefined [-Werror]` になる。このため `boards/atoms3-otg.json`（pioarduino の `m5stack-atoms3` のコピーで `-DARDUINO_USB_MODE=0`）を作り、`board = atoms3-otg` としている。
+- **tool-scons の食い違い（Mac）**: pioarduino 55.03.311 の `platform.json` は tool-scons 4.8.1 を固定、PlatformIO Core 6.2 は ~4.11.1 を使うため、`custom_sdkconfig` のビルド中に互いを再インストールし、リンクが `ModuleNotFoundError: No module named 'SCons.Tool.FortranCommon'` で失敗する。回避策: `~/.platformio/platforms/espressif32/platform.json` の `packages."tool-scons"."package-version"` を `"4.41101.0"` にする。
+- **古い BLE ボンディングが NVS に残る**: 以前 iPhone で使った Atom は、起動時に iPhone へ自動接続して Mac から見えなくなる。`pio run -t upload` は NVS を消さない。`pio pkg exec -p tool-esptoolpy -- esptool.py --port <ポート> erase-region 0x9000 0x5000`（`default_8MB.csv` の nvs。ダウンロードモードで実行）で消し、再書き込みする。
 
 ## 4. 次のアクション（実機テストチェックリスト）
 

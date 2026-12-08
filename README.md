@@ -13,7 +13,8 @@ USB-MIDI 機器 ⇄ USB ケーブル ⇄ AtomS3 Lite（USB Host ⇄ BLE-MIDI） 
 | 項目 | 内容 |
 | :--- | :--- |
 | 対応する USB 機器 | USB-MIDI クラスコンプライアント（MIDI Streaming）機器。電子ピアノ、MIDI キーボード、パッドコントローラーなど |
-| 動作確認済み | ヤマハ P-225（`USB TO HOST`） |
+| 動作確認済み | ヤマハ P-225（`USB TO HOST`）。USB Audio + MIDI の複合デバイスで、コンフィグレーション記述子が 256 バイトを超えるため、PlatformIO 版（`CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE=1024`）でのみ認識します |
+| ビルド環境による差 | **Arduino IDE 版（esp32 3.3.11 時点）では P-225 のような Audio + MIDI 複合デバイスを認識できません**（ビルド済み ESP-IDF の上限が 256 バイトで変更できないため。新しいボードパッケージでは上限が変わっている可能性があります）。小さな MIDI 専用機器は動く可能性があります。複合デバイスは PlatformIO でビルドしてください |
 | 非対応の USB 機器 | 専用ドライバが必要な機器、USB-MIDI 以外の機器 |
 | 接続台数 | USB 機器 1 台のみ。USB ハブ経由の接続には対応していません |
 | 中継されるメッセージ | チャンネルメッセージのみ（ノートオン／オフ、コントロールチェンジ（サステインペダルなど）、プログラムチェンジなど）。双方向に中継します |
@@ -95,7 +96,8 @@ BLE で同時に接続できるのは 1 台だけです。別の端末から使�
 
 ## 同梱ファイル
 
-- `platformio.ini` — PlatformIO（pioarduino 55.03.311 / `arduino-esp32` 3.3.11、ESP32_Host_MIDI 7.3.1）用ビルド設定
+- `platformio.ini` — PlatformIO（pioarduino 55.03.311 / `arduino-esp32` 3.3.11、ESP32_Host_MIDI 7.3.1）用ビルド設定。ボードは `atoms3-otg`、`custom_sdkconfig` で USB 制御転送サイズを 1024 に拡大
+- `boards/atoms3-otg.json` — pioarduino の `m5stack-atoms3` ボード定義のコピー。`-DARDUINO_USB_MODE=1` を `0`（OTG）に変えたもの
 - `src/main.cpp` — PlatformIO 用ファームウェアソースコード
 - `arduino/yamaha_p225_ble_midi/yamaha_p225_ble_midi.ino` — Arduino IDE 用スケッチ（`src/main.cpp` と同一内容）
 - `HANDOFF.md` — 技術調査結果・電源配線・注意点・今後の検証項目をまとめた引き継ぎ資料
@@ -113,7 +115,17 @@ BLE で同時に接続できるのは 1 台だけです。別の端末から使�
 2. AtomS3 Lite を PC に USB-C 接続します。
 3. ビルド＆アップロードを実行します（`pio run -t upload`）。
 
+`custom_sdkconfig = CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE=1024` を指定しているため、pioarduino が ESP-IDF のライブラリを作り直します。**初回ビルドは約 5 分かかり、ESP-IDF 5.5.5 をダウンロードします**。この設定が既定の 256 では、P-225 のように記述子が長い機器は列挙に失敗して認識されません（LED が黄点灯のまま）。
+
+`platformio.ini` の `board = atoms3-otg` は `boards/atoms3-otg.json` を指します。`build_flags` に `-DARDUINO_USB_MODE=0` を足すと、フレームワーク再ビルドで `"ARDUINO_USB_MODE" redefined [-Werror]` となって失敗するため、専用ボード定義にしています。
+
+> [!NOTE]
+> **Mac でビルドが `ModuleNotFoundError: No module named 'SCons.Tool.FortranCommon'` で失敗する場合**: pioarduino 55.03.311 の `platform.json` は tool-scons 4.8.1 を指定していますが、PlatformIO Core 6.2 は ~4.11.1 を使うため、`custom_sdkconfig` のビルド中に互いを再インストールしてしまいます。`~/.platformio/platforms/espressif32/platform.json` の `packages."tool-scons"."package-version"` を `"4.41101.0"` にして回避してください。
+
 ### Arduino IDE を使う場合
+
+> [!WARNING]
+> Arduino IDE のボードパッケージは ESP-IDF がビルド済みで、`CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE` を変更できません（esp32 3.3.11 では 256）。そのためビルドと書き込みはできても、**P-225（Audio + MIDI 複合デバイス）は認識されません**（LED が黄点灯のまま）。同様の複合デバイスも非対応と考えてください。記述子の短い MIDI 専用機器だけが対象です。P-225 には PlatformIO を使ってください。
 
 1. ボードマネージャで `esp32` by Espressif Systems **3.3.11**（3.0.0 以上必須）をインストールします。
 2. ライブラリマネージャで **[ESP32_Host_MIDI](https://github.com/sauloverissimo/ESP32_Host_MIDI)** **7.3.1** をインストールします。
@@ -131,6 +143,7 @@ BLE で同時に接続できるのは 1 台だけです。別の端末から使�
 
 - **Mac の Bluetooth 設定に出てこない**: 正常です。「Audio MIDI 設定」の MIDI スタジオから接続してください。
 - **一覧に `Yamaha P-225 BLE` が出てこない**: 他の端末が接続中でないか確認してください（同時接続は 1 台まで）。AtomS3 Lite の電源を入れ直すと再びアドバタイズを始めます。
-- **黄点灯のまま変わらない**: USB-MIDI 機器が認識されていません。機器の電源、ケーブル（充電専用ケーブルでないか）、機器がクラスコンプライアントか、ハブを挟んでいないかを確認してください。バスパワー機器の場合は電源不足の可能性があります。
+- **黄点灯のまま変わらない**: USB-MIDI 機器が認識されていません。機器の電源、ケーブル（充電専用ケーブルでないか）、機器がクラスコンプライアントか、ハブを挟んでいないかを確認してください。バスパワー機器の場合は電源不足の可能性があります。P-225 など Audio + MIDI 複合デバイスで続く場合は、Arduino IDE 版ではないか（PlatformIO 版で `custom_sdkconfig` が効いているか）を確認してください。
+- **Mac から `Yamaha P-225 BLE` が見えない（以前 iPhone などで使っていた）**: 古い BLE ボンディング情報が Atom の NVS に残り、起動時に iPhone へ自動接続して Mac から隠れていることがあります。`pio run -t upload` は NVS を消さないため、`pio pkg exec -p tool-esptoolpy -- esptool.py --port <ポート> erase-region 0x9000 0x5000`（`default_8MB.csv` の nvs パーティション）で消してから書き込み直してください（ダウンロードモードで実行）。
 - **途中で電源が切れる**: モバイルバッテリーの自動オフ、またはバッテリーベースの容量切れが考えられます。
 - **SysEx を使う機能（音色エディターなど）が動かない**: SysEx は中継しない仕様です。
