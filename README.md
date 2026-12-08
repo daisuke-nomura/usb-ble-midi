@@ -158,7 +158,7 @@ BLE で同時に接続できるのは 1 台だけです。別の端末から使�
 
 ## 動作確認の状況
 
-2026-12-08 に、P-225（ATOMIC バッテリーベース給電）→ AtomS3 Lite → MacBook Air（Audio MIDI 設定で Bluetooth 接続）で、鍵盤の Note On/Off が Mac のアプリに届くことを確認しました。
+2026-12-08 に、P-225（ATOMIC バッテリーベース給電）→ AtomS3 Lite → MacBook Air（Audio MIDI 設定で Bluetooth 接続）で、鍵盤の Note On/Off が Mac のアプリに届くことを確認しました。Mac から P-225 へ送る方向（和音を含む）も、修正後（`dd0409e`）に期待どおり動くことを確認しました。
 
 まだ確認していないこと:
 
