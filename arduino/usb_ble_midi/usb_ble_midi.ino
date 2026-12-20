@@ -138,7 +138,7 @@ void setup() {
   pinMode(BTN_PIN, INPUT_PULLUP);
 
   // 1. まずBLE-MIDIのみ起動してアドバタイズ開始
-  ble.begin("Atom USB-BLE MIDI");
+  ble.begin("USB-BLE MIDI");
   midiHandler.addTransport(&ble);
   MIDIHandlerConfig config;  // 他の設定は既定値のまま
   config.maxEvents = HANDLER_MAX_EVENTS;

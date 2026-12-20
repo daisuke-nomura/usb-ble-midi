@@ -63,7 +63,7 @@
   </g>
   <line x1="690" y1="175" x2="800" y2="175" stroke="#2563eb" stroke-width="3" stroke-dasharray="8 6" marker-start="url(#arrb)" marker-end="url(#arrb)"/>
   <text x="735" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">BLE-MIDI（無線）</text>
-  <text x="745" y="205" text-anchor="middle" font-size="12" fill="#475569">Atom USB-BLE MIDI</text>
+  <text x="745" y="205" text-anchor="middle" font-size="12" fill="#475569">USB-BLE MIDI</text>
   <text x="745" y="221" text-anchor="middle" font-size="12" fill="#475569">同時接続は 1 台</text>
 
   <!-- Host device -->

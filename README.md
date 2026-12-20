@@ -1,4 +1,4 @@
-# atom-usb-ble-midi
+# usb-ble-midi
 
 USB-MIDI to BLE-MIDI Bridge (M5Stack AtomS3 Lite)
 
@@ -40,7 +40,7 @@ USB-MIDI 機器（電子ピアノや MIDI キーボード）を、ケーブル�
 1. USB-MIDI 機器（P-225 など）の電源を入れます。
 2. USB ケーブルで USB-MIDI 機器と AtomS3 Lite をつなぎます。
 3. バッテリーベースの電源を入れます。LED が **青点滅** になり、BLE の接続待ちになります。青点滅は接続されるまで続きます。
-4. Mac / iPhone などから `Atom USB-BLE MIDI` に接続します（下記）。
+4. Mac / iPhone などから `USB-BLE MIDI` に接続します（下記）。
 5. LED が **緑点灯** になれば使えます。鍵盤を弾くと LED が一瞬白く光ります。
 
 ### Mac から接続する
@@ -50,7 +50,7 @@ BLE-MIDI 機器は「システム設定」>「Bluetooth」の一覧には出て�
 1. 「Audio MIDI 設定」アプリ（`/アプリケーション/ユーティリティ`）を開きます。
 2. メニューの「ウインドウ」>「MIDI スタジオを表示」を選びます。
 3. MIDI スタジオのツールバーにある **Bluetooth アイコン**（Bluetooth を構成）をクリックします。
-4. 一覧に表示された `Atom USB-BLE MIDI` の「接続」をクリックします。
+4. 一覧に表示された `USB-BLE MIDI` の「接続」をクリックします。
 
 接続すると、GarageBand や Logic Pro、ブラウザの Web MIDI など、Mac 上の MIDI 対応アプリから使えます。
 
@@ -86,7 +86,7 @@ BLE で同時に接続できるのは 1 台だけです。別の端末で使う�
 | 接続台数 | USB 機器 1 台、BLE 端末 1 台まで。USB ハブ経由の接続には対応していません |
 | 中継するメッセージ | チャンネルメッセージ（ノートオン／オフ、コントロールチェンジ（サステインペダルなど）、プログラムチェンジ、チャンネルプレッシャー、ピッチベンド）。双方向 |
 | 中継しないメッセージ | ポリフォニックキープレッシャー、システムエクスクルーシブ（SysEx）、MIDI クロック、スタート／ストップなどのシステムメッセージ |
-| BLE デバイス名 | どの機器をつないでも `Atom USB-BLE MIDI`。変えたい場合は `src/main.cpp` の `ble.begin()` を書き換えます |
+| BLE デバイス名 | どの機器をつないでも `USB-BLE MIDI`。変えたい場合は `src/main.cpp` の `ble.begin()` を書き換えます |
 
 **USB から電源を取る機器（バスパワー機器）について**: AtomS3 Lite は USB 端子から機器へ 5V を出しますが、その電源はバッテリーベースから来ています。バッテリーベースの出力は 5V/300mA と小さいため、バスパワー機器は電流が足りずに動かないことがあります。P-225 のように自前の電源で動く機器が確実です。
 
@@ -143,7 +143,7 @@ Arduino IDE のボードパッケージは ESP-IDF がビルド済みで、USB �
 
 1. ボードマネージャで `esp32` by Espressif Systems **3.3.11**（3.0.0 以上必須）をインストールします。
 2. ライブラリマネージャで **ESP32_Host_MIDI 7.3.1** をインストールします。
-3. `arduino/atom_usb_ble_midi/atom_usb_ble_midi.ino` を開き、次のボード設定で書き込みます。
+3. `arduino/usb_ble_midi/usb_ble_midi.ino` を開き、次のボード設定で書き込みます。
    - **Board**: `M5AtomS3`（または `ESP32S3 Dev Module`、Flash 8MB、PSRAM Disabled）
    - **USB Mode**: `USB-OTG (TinyUSB)`
    - **USB CDC On Boot**: `Disabled`
@@ -154,8 +154,8 @@ Arduino IDE のボードパッケージは ESP-IDF がビルド済みで、USB �
 | 症状 | 原因と対処 |
 | :--- | :--- |
 | Mac の Bluetooth 設定に出てこない | 正常です。「Audio MIDI 設定」の MIDI スタジオから接続してください |
-| Audio MIDI 設定の一覧に `Atom USB-BLE MIDI` が出てこない | 別の端末が接続中かもしれません（同時接続は 1 台まで）。その端末で切断すると、自動で再び見えるようになります |
-| 以前のファームウェアで使っていて、古い名前が残っている | 2026-12-20 より前のファームウェアは `Yamaha P-225 BLE` という名前でした。Audio MIDI 設定の Bluetooth の一覧に古い名前が残っていたら、それを削除してから `Atom USB-BLE MIDI` に接続し直してください |
+| Audio MIDI 設定の一覧に `USB-BLE MIDI` が出てこない | 別の端末が接続中かもしれません（同時接続は 1 台まで）。その端末で切断すると、自動で再び見えるようになります |
+| 以前のファームウェアで使っていて、古い名前が残っている | 2026-12-20 より前のファームウェアは `Yamaha P-225 BLE` という名前でした。Audio MIDI 設定の Bluetooth の一覧に古い名前が残っていたら、それを削除してから `USB-BLE MIDI` に接続し直してください |
 | 以前 iPhone で使っていて、Mac から見えない | AtomS3 Lite に古いペアリング情報が残り、起動時に iPhone へ自動でつながっていることがあります。下の「ペアリング情報を消す」を参照してください |
 | 黄点灯のまま変わらない | USB-MIDI 機器を認識していません。機器の電源、ケーブル（充電専用ケーブルでないか）、ハブを挟んでいないか、機器がドライバ不要かを確認してください。バスパワー機器なら電源不足の可能性があります。P-225 などの複合機器なら、PlatformIO でビルドしたファームウェアか確認してください |
 | 紫点灯になる | 機器を検出したものの開けませんでした。電源を入れ直してください。続く場合は、PlatformIO 版か確認してください |
@@ -200,7 +200,7 @@ Mac / iPhone から機器への送信は、前の USB 転送が終わるまで�
 | `platformio.ini` | PlatformIO のビルド設定（pioarduino 55.03.311 / ESP32_Host_MIDI 7.3.1、`custom_sdkconfig` で USB 制御転送サイズを 1024 に変更） |
 | `boards/atoms3-otg.json` | pioarduino の `m5stack-atoms3` ボード定義を、USB を OTG モード（`ARDUINO_USB_MODE=0`）にして複製したもの。`build_flags` で指定すると、フレームワークの作り直し時に再定義エラーになるため |
 | `src/main.cpp` | ファームウェア本体 |
-| `arduino/atom_usb_ble_midi/atom_usb_ble_midi.ino` | Arduino IDE 用スケッチ（`src/main.cpp` と同じ内容） |
+| `arduino/usb_ble_midi/usb_ble_midi.ino` | Arduino IDE 用スケッチ（`src/main.cpp` と同じ内容） |
 | `docs/images/` | README の図（SVG） |
 
 ## 商標について

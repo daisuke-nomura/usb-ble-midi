@@ -1,4 +1,4 @@
-# atom-usb-ble-midi
+# usb-ble-midi
 
 USB-MIDI to BLE-MIDI Bridge (M5Stack AtomS3 Lite)
 
@@ -42,7 +42,7 @@ With the firmware flashed to the AtomS3 Lite, connect things in this order.
 1. Turn on the USB-MIDI device (such as the P-225).
 2. Connect the USB-MIDI device to the AtomS3 Lite with the USB cable.
 3. Turn on the battery base. The LED **blinks blue** while it waits for a BLE connection, and keeps blinking until something connects.
-4. Connect to `Atom USB-BLE MIDI` from a Mac / iPhone (see below).
+4. Connect to `USB-BLE MIDI` from a Mac / iPhone (see below).
 5. When the LED turns **solid green**, it is ready. Playing a key makes the LED flash white briefly.
 
 ### Connecting from a Mac
@@ -52,7 +52,7 @@ BLE-MIDI devices do not appear in System Settings > Bluetooth. Connect from **Au
 1. Open the Audio MIDI Setup app (`/Applications/Utilities`).
 2. Choose Window > Show MIDI Studio.
 3. Click the **Bluetooth icon** (Configure Bluetooth) in the MIDI Studio toolbar.
-4. Click Connect next to `Atom USB-BLE MIDI` in the list.
+4. Click Connect next to `USB-BLE MIDI` in the list.
 
 Once connected, any MIDI app on the Mac can use it: GarageBand, Logic Pro, Web MIDI in a browser, and so on.
 
@@ -88,7 +88,7 @@ Only one device can be connected over BLE at a time. To use another device, disc
 | Connections | One USB device and one BLE device at most. USB hubs are not supported |
 | Relayed messages | Channel messages (note on/off, control change (such as the sustain pedal), program change, channel pressure, pitch bend), in both directions |
 | Not relayed | Polyphonic key pressure, System Exclusive (SysEx), MIDI clock, and system messages such as start/stop |
-| BLE device name | Always `Atom USB-BLE MIDI`, whichever device is connected. To change it, edit `ble.begin()` in `src/main.cpp` |
+| BLE device name | Always `USB-BLE MIDI`, whichever device is connected. To change it, edit `ble.begin()` in `src/main.cpp` |
 
 **Bus-powered devices**: The AtomS3 Lite supplies 5 V to the device from its USB port, but that power comes from the battery base. The battery base only provides 5 V / 300 mA, so bus-powered devices may not get enough current to work. Devices with their own power supply, like the P-225, are the safe choice.
 
@@ -145,7 +145,7 @@ The Arduino IDE board package ships ESP-IDF prebuilt, so the USB control transfe
 
 1. In the Boards Manager, install `esp32` by Espressif Systems **3.3.11** (3.0.0 or later is required).
 2. In the Library Manager, install **ESP32_Host_MIDI 7.3.1**.
-3. Open `arduino/atom_usb_ble_midi/atom_usb_ble_midi.ino` and flash with these board settings:
+3. Open `arduino/usb_ble_midi/usb_ble_midi.ino` and flash with these board settings:
    - **Board**: `M5AtomS3` (or `ESP32S3 Dev Module`, Flash 8MB, PSRAM Disabled)
    - **USB Mode**: `USB-OTG (TinyUSB)`
    - **USB CDC On Boot**: `Disabled`
@@ -156,8 +156,8 @@ The Arduino IDE board package ships ESP-IDF prebuilt, so the USB control transfe
 | Symptom | Cause and fix |
 | :--- | :--- |
 | It does not show up in the Mac's Bluetooth settings | This is normal. Connect from MIDI Studio in Audio MIDI Setup |
-| `Atom USB-BLE MIDI` does not appear in Audio MIDI Setup | Another device may be connected (only one at a time). Disconnect it there and the bridge becomes visible again automatically |
-| An old name remains from earlier firmware | Firmware before 2026-12-20 used the name `Yamaha P-225 BLE`. If the old name remains in the Bluetooth list in Audio MIDI Setup, remove it and connect to `Atom USB-BLE MIDI` again |
+| `USB-BLE MIDI` does not appear in Audio MIDI Setup | Another device may be connected (only one at a time). Disconnect it there and the bridge becomes visible again automatically |
+| An old name remains from earlier firmware | Firmware before 2026-12-20 used the name `Yamaha P-225 BLE`. If the old name remains in the Bluetooth list in Audio MIDI Setup, remove it and connect to `USB-BLE MIDI` again |
 | It was used with an iPhone before and the Mac cannot see it | Old pairing information on the AtomS3 Lite may make it reconnect to the iPhone automatically at startup. See "Clearing pairing information" below |
 | It stays solid yellow | No USB-MIDI device is recognized. Check the device's power, the cable (not charge-only), that there is no hub in between, and that the device is driverless. A bus-powered device may not be getting enough power. For composite devices like the P-225, make sure the firmware was built with PlatformIO |
 | It turns purple | A device was found but could not be opened. Power cycle. If it keeps happening, make sure you are using the PlatformIO build |
@@ -202,7 +202,7 @@ For sending from the Mac / iPhone to the device, the next USB transfer cannot st
 | `platformio.ini` | PlatformIO build settings (pioarduino 55.03.311 / ESP32_Host_MIDI 7.3.1; `custom_sdkconfig` sets the USB control transfer size to 1024) |
 | `boards/atoms3-otg.json` | A copy of pioarduino's `m5stack-atoms3` board definition with USB in OTG mode (`ARDUINO_USB_MODE=0`). Setting it in `build_flags` causes redefinition errors when the framework is rebuilt |
 | `src/main.cpp` | The firmware |
-| `arduino/atom_usb_ble_midi/atom_usb_ble_midi.ino` | Arduino IDE sketch (same content as `src/main.cpp`) |
+| `arduino/usb_ble_midi/usb_ble_midi.ino` | Arduino IDE sketch (same content as `src/main.cpp`) |
 | `docs/images/` | README diagrams (SVG) |
 
 ## Trademarks
