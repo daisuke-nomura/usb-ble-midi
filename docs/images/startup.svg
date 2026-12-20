@@ -38,5 +38,5 @@
 <text x="884.0" y="210" text-anchor="middle" font-size="12" fill="#475569">緑点灯 / 弾くと白く光る</text>
 <rect x="30" y="246" width="940" height="64" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
 <text x="50" y="272" font-size="14" font-weight="700" fill="#1e3a8a">Mac での接続（手順 4）</text>
-<text x="50" y="296" font-size="14" fill="#1e3a8a">Audio MIDI 設定 ＞ メニュー「ウインドウ」＞「MIDI スタジオを表示」＞ ツールバーの Bluetooth アイコン ＞ Yamaha P-225 BLE の「接続」</text>
+<text x="50" y="296" font-size="14" fill="#1e3a8a">Audio MIDI 設定 ＞ メニュー「ウインドウ」＞「MIDI スタジオを表示」＞ ツールバーの Bluetooth アイコン ＞ Atom USB-BLE MIDI の「接続」</text>
 </svg>

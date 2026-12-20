@@ -14,7 +14,7 @@
   <g transform="translate(30,90)">
     <rect width="230" height="170" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
     <text x="115" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">USB-MIDI 機器</text>
-    <text x="115" y="56" text-anchor="middle" font-size="13" fill="#475569">（動作確認: Yamaha P-225）</text>
+    <text x="115" y="56" text-anchor="middle" font-size="13" fill="#475569">（動作確認: ヤマハ P-225）</text>
     <!-- keyboard -->
     <g transform="translate(25,72)">
       <rect width="180" height="48" rx="4" fill="#ffffff" stroke="#334155" stroke-width="2"/>
@@ -63,7 +63,7 @@
   </g>
   <line x1="690" y1="175" x2="800" y2="175" stroke="#2563eb" stroke-width="3" stroke-dasharray="8 6" marker-start="url(#arrb)" marker-end="url(#arrb)"/>
   <text x="735" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">BLE-MIDI（無線）</text>
-  <text x="745" y="205" text-anchor="middle" font-size="12" fill="#475569">Yamaha P-225 BLE</text>
+  <text x="745" y="205" text-anchor="middle" font-size="12" fill="#475569">Atom USB-BLE MIDI</text>
   <text x="745" y="221" text-anchor="middle" font-size="12" fill="#475569">同時接続は 1 台</text>
 
   <!-- Host device -->

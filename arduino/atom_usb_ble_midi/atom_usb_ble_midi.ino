@@ -126,10 +126,10 @@ static void updateLed(uint32_t now) {
     // 両方接続完了：緑点灯
     setLed(0, 28, 0);
   } else if (usbOk) {
-    // P-225のみ接続：水色点灯
+    // USB-MIDI機器のみ接続：水色点灯
     setLed(0, 20, 28);
   } else {
-    // USB Host起動済み・P-225未接続：黄点灯
+    // USB Host起動済み・USB-MIDI機器未接続：黄点灯
     setLed(28, 20, 0);
   }
 }
@@ -138,7 +138,7 @@ void setup() {
   pinMode(BTN_PIN, INPUT_PULLUP);
 
   // 1. まずBLE-MIDIのみ起動してアドバタイズ開始
-  ble.begin("Yamaha P-225 BLE");
+  ble.begin("Atom USB-BLE MIDI");
   midiHandler.addTransport(&ble);
   MIDIHandlerConfig config;  // 他の設定は既定値のまま
   config.maxEvents = HANDLER_MAX_EVENTS;
