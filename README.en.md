@@ -8,9 +8,7 @@ Firmware that lets you use a USB-MIDI device (a digital piano or MIDI keyboard) 
 
 It has been tested with the [Yamaha P-225](https://jp.yamaha.com/musical-instruments/pianos/products/p-series/p-225/). The P-225's built-in Bluetooth is audio only and does not support Bluetooth MIDI, which is why this bridge was made. Any class-compliant (driverless) USB-MIDI device should work, not just the P-225.
 
-> The diagrams are in Japanese. Each one has an English description in its alt text and in the surrounding text.
-
-![Connection diagram: the USB-MIDI device (P-225) and the AtomS3 Lite are connected with a USB cable, and the AtomS3 Lite connects wirelessly to a Mac / iPhone over BLE-MIDI. Power comes from the ATOMIC Battery Base stacked under the AtomS3 Lite](docs/images/connection.svg)
+![Connection diagram: the USB-MIDI device (P-225) and the AtomS3 Lite are connected with a USB cable, and the AtomS3 Lite connects wirelessly to a Mac / iPhone over BLE-MIDI. Power comes from the ATOMIC Battery Base stacked under the AtomS3 Lite](docs/images/connection.en.svg)
 
 ## Contents
 
@@ -37,7 +35,7 @@ It has been tested with the [Yamaha P-225](https://jp.yamaha.com/musical-instrum
 
 With the firmware flashed to the AtomS3 Lite, connect things in this order.
 
-![Startup and connection order: 1. Turn on the USB-MIDI device, 2. Connect it to the AtomS3 Lite with a USB cable, 3. Turn on the battery base (blue blinking), 4. Connect from the Mac / phone over BLE, 5. Solid green means the bridge is running](docs/images/startup.svg)
+![Startup and connection order: 1. Turn on the USB-MIDI device, 2. Connect it to the AtomS3 Lite with a USB cable, 3. Turn on the battery base (blue blinking), 4. Connect from the Mac / phone over BLE, 5. Solid green means the bridge is running](docs/images/startup.en.svg)
 
 1. Turn on the USB-MIDI device (such as the P-225).
 2. Connect the USB-MIDI device to the AtomS3 Lite with the USB cable.
@@ -66,7 +64,7 @@ Only one device can be connected over BLE at a time. To use another device, disc
 
 ## LED states
 
-![LED colors and states](docs/images/led-states.svg)
+![LED colors and states](docs/images/led-states.en.svg)
 
 | LED | State | What to do |
 | :--- | :--- | :--- |
@@ -117,7 +115,7 @@ The AtomS3 Lite's USB-C port is used for the device, so power has to come from s
 
 Build and flash with PlatformIO on a Mac.
 
-![Connections for flashing: connect the Mac and the AtomS3 Lite with USB-C, battery OFF, USB-MIDI device unplugged](docs/images/flashing.svg)
+![Connections for flashing: connect the Mac and the AtomS3 Lite with USB-C, battery OFF, USB-MIDI device unplugged](docs/images/flashing.en.svg)
 
 > [!IMPORTANT]
 > Before flashing, switch the battery base OFF and unplug the USB-MIDI device.
@@ -203,7 +201,7 @@ For sending from the Mac / iPhone to the device, the next USB transfer cannot st
 | `boards/atoms3-otg.json` | A copy of pioarduino's `m5stack-atoms3` board definition with USB in OTG mode (`ARDUINO_USB_MODE=0`). Setting it in `build_flags` causes redefinition errors when the framework is rebuilt |
 | `src/main.cpp` | The firmware |
 | `arduino/usb_ble_midi/usb_ble_midi.ino` | Arduino IDE sketch (same content as `src/main.cpp`) |
-| `docs/images/` | README diagrams (SVG) |
+| `docs/images/` | README diagrams (SVG). `*.en.svg` are the English versions used by this README |
 
 ## Trademarks
 

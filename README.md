@@ -201,7 +201,7 @@ Mac / iPhone から機器への送信は、前の USB 転送が終わるまで�
 | `boards/atoms3-otg.json` | pioarduino の `m5stack-atoms3` ボード定義を、USB を OTG モード（`ARDUINO_USB_MODE=0`）にして複製したもの。`build_flags` で指定すると、フレームワークの作り直し時に再定義エラーになるため |
 | `src/main.cpp` | ファームウェア本体 |
 | `arduino/usb_ble_midi/usb_ble_midi.ino` | Arduino IDE 用スケッチ（`src/main.cpp` と同じ内容） |
-| `docs/images/` | README の図（SVG） |
+| `docs/images/` | README の図（SVG）。`*.en.svg` は英語版 README 用 |
 
 ## 商標について
 
