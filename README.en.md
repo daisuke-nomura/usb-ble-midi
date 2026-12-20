@@ -206,3 +206,11 @@ For sending from the Mac / iPhone to the device, the next USB transfer cannot st
 ## Trademarks
 
 Yamaha and P-225 are trademarks or registered trademarks of Yamaha Corporation. This project is not affiliated with Yamaha Corporation. The P-225 is mentioned only as the device used for testing.
+
+## License
+
+Released under the [MIT License](LICENSE), with no warranty.
+
+`boards/atoms3-otg.json` is derived from `boards/m5stack-atoms3.json` in [pioarduino/platform-espressif32](https://github.com/pioarduino/platform-espressif32) (Apache License 2.0), with `ARDUINO_USB_MODE` changed from `1` to `0`.
+
+[ESP32_Host_MIDI](https://github.com/sauloverissimo/ESP32_Host_MIDI) (MIT), [arduino-esp32](https://github.com/espressif/arduino-esp32) (LGPL-2.1) and [ESP-IDF](https://github.com/espressif/esp-idf) (Apache License 2.0) are downloaded at build time and are covered by their own licenses. They are not included in this repository.

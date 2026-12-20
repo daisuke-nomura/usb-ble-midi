@@ -206,3 +206,11 @@ Mac / iPhone から機器への送信は、前の USB 転送が終わるまで�
 ## 商標について
 
 Yamaha（ヤマハ）および P-225 は、ヤマハ株式会社の商標または登録商標です。このプロジェクトはヤマハ株式会社とは関係がありません。P-225 は動作確認に使った機器として記載しています。
+
+## ライセンス
+
+[MIT License](LICENSE) です。無保証で提供します。
+
+`boards/atoms3-otg.json` は、[pioarduino/platform-espressif32](https://github.com/pioarduino/platform-espressif32)（Apache License 2.0）の `boards/m5stack-atoms3.json` をもとに、`ARDUINO_USB_MODE` を `1` から `0` に変えたものです。
+
+ビルド時に取得する [ESP32_Host_MIDI](https://github.com/sauloverissimo/ESP32_Host_MIDI)（MIT）、[arduino-esp32](https://github.com/espressif/arduino-esp32)（LGPL-2.1）、[ESP-IDF](https://github.com/espressif/esp-idf)（Apache License 2.0）は、それぞれのライセンスに従います。このリポジトリには含まれていません。
